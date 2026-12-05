@@ -5,6 +5,7 @@ import conto.bank.BankDataProvider
 import conto.bank.ConsentRequest
 import conto.bank.ConsentStart
 import conto.bank.FetchedTransaction
+import conto.bank.LinkedAccount
 import conto.bank.TransactionStatus
 import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
@@ -18,6 +19,8 @@ internal class EnableBankingProvider(
     private val client: EnableBankingClient,
     private val clock: Clock = Clock.systemUTC(),
 ) : BankDataProvider {
+
+    override val id = "enablebanking"
 
     override fun startConsent(request: ConsentRequest): ConsentStart {
         val bank = client.aspsps(request.country).firstOrNull { it.name == request.bankName }
@@ -40,7 +43,18 @@ internal class EnableBankingProvider(
 
     override fun completeConsent(code: String): BankConnection {
         val session = client.createSession(code)
-        return BankConnection(session.sessionId, session.accounts.map { it.uid })
+        val accounts = session.accounts.map { account ->
+            val uid = requireNotNull(account.uid) { "Enable Banking session ${session.sessionId} has an account without uid" }
+            // The session normally includes IBAN, name and currency; ask for details only if it doesn't.
+            val full = if (account.accountId?.iban == null) client.accountDetails(uid) else account
+            LinkedAccount(
+                id = uid,
+                iban = requireNotNull(full.accountId?.iban) { "No IBAN for account $uid" },
+                name = full.name,
+                currency = full.currency ?: "DKK",
+            )
+        }
+        return BankConnection(session.sessionId, accounts)
     }
 
     override fun fetchTransactions(accountId: String, since: LocalDate?): List<FetchedTransaction> =

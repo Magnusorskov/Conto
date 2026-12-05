@@ -13,6 +13,9 @@ import java.time.LocalDate
  */
 interface BankDataProvider {
 
+    /** Short stable name stored with each connection, e.g. "enablebanking". */
+    val id: String
+
     /** Starts the user's consent at their bank. Send the user to [ConsentStart.url]. */
     fun startConsent(request: ConsentRequest): ConsentStart
 
@@ -38,7 +41,18 @@ data class ConsentStart(val url: String, val validUntil: Instant)
 /** A completed consent: the provider's id for it and the accounts the user shared. */
 data class BankConnection(
     val connectionId: String,
-    val accountIds: List<String>,
+    val accounts: List<LinkedAccount>,
+)
+
+/** An account the user shared during consent. */
+data class LinkedAccount(
+    /** The provider's id for the account, used to fetch transactions. Changes with every consent. */
+    val id: String,
+    /** Stable identity of the account across consents. */
+    val iban: String,
+    /** The bank's name for the account. Nordea DK uses the holder names, e.g. "KATJA X;MAGNUS Y" for joint. */
+    val name: String?,
+    val currency: String,
 )
 
 data class FetchedTransaction(
