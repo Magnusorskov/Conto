@@ -24,3 +24,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Bank access secrets and bank data: never commit these
+*.pem
+.data/
+secrets/
+application-local.yml
