@@ -18,7 +18,7 @@ create table account (
     name                text   not null,
     kind                text   not null check (kind in ('CHECKING', 'SAVINGS', 'CASH')),
     ownership           text   not null check (ownership in ('JOINT', 'PERSONAL')),
-    currency            char(3) not null default 'DKK',
+    currency            text   not null default 'DKK' check (length(currency) = 3),
     -- Bank-linked accounts only. The IBAN is the stable identity: provider account ids change
     -- with every new consent, so we look accounts up by IBAN and update the current id.
     iban                text unique,
@@ -36,7 +36,7 @@ create table account_transaction (
     source            text          not null check (source in ('BANK', 'MANUAL', 'RECEIPT')),
     external_id       text,                       -- bank reference (entry_reference); dedup key
     amount            numeric(14, 2) not null,    -- negative = money out
-    currency          char(3)       not null,
+    currency          text          not null check (length(currency) = 3),
     counterparty_name text,
     description       text          not null,
     booking_date      date,
