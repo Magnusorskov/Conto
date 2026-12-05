@@ -106,7 +106,7 @@ class EnableBankingProviderTest {
                      "remittance_information":["FOETEX FOOD 74383766336800101222269"],
                      "booking_date":"2026-12-03","value_date":"2026-12-04","status":"BOOK"},
                     {"entry_reference":"r2","transaction_amount":{"amount":"1000.0","currency":"DKK"},
-                     "credit_debit_indicator":"CRDT","debtor":{"name":"KATJA"},"remittance_information":["Fra Konto"],
+                     "credit_debit_indicator":"CRDT","debtor":{"name":"KATJA"},"debtor_account":{"iban":"DK5020000123456789"},"remittance_information":["Fra Konto"],
                      "booking_date":"2026-11-30","status":"BOOK"}]}"""
                 )
             )
@@ -125,6 +125,8 @@ class EnableBankingProviderTest {
 
         assertEquals(BigDecimal("1000.0"), transfer.amount)
         assertEquals("KATJA", transfer.counterpartyName)
+        assertEquals("DK5020000123456789", transfer.counterpartyAccount)
+        assertNull(card.counterpartyAccount)
     }
 
     @Test

@@ -84,6 +84,7 @@ class BankDataStore(
         amount = amount,
         currency = currency,
         counterpartyName = counterpartyName,
+        counterpartyAccount = counterpartyAccount,
         description = description,
         bookingDate = bookingDate,
         valueDate = valueDate,
@@ -95,6 +96,7 @@ class BankDataStore(
         amount = tx.amount
         currency = tx.currency
         counterpartyName = tx.counterpartyName
+        counterpartyAccount = tx.counterpartyAccount
         description = tx.description
         bookingDate = tx.bookingDate
         valueDate = tx.valueDate

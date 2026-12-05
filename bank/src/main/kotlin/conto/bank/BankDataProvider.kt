@@ -62,6 +62,8 @@ data class FetchedTransaction(
     val amount: BigDecimal,
     val currency: String,
     val counterpartyName: String?,
+    /** The other side's account (IBAN or bank account number), when the bank shares it. */
+    val counterpartyAccount: String? = null,
     /** Free text as shown in the bank, e.g. "FOETEX FOOD 74383766336800101222269". */
     val description: String,
     val bookingDate: LocalDate?,

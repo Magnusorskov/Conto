@@ -65,12 +65,14 @@ internal class EnableBankingProvider(
             val isDebit = node.path("credit_debit_indicator").asString() == "DBIT"
             val amount = BigDecimal(node.path("transaction_amount").path("amount").asString())
             val party = if (isDebit) node.path("creditor") else node.path("debtor")
+            val partyAccount = if (isDebit) node.path("creditor_account") else node.path("debtor_account")
             val remittance = node.path("remittance_information")
             return FetchedTransaction(
                 externalId = node.textOrNull("entry_reference"),
                 amount = if (isDebit) amount.negate() else amount,
                 currency = node.path("transaction_amount").path("currency").asString(),
                 counterpartyName = party.textOrNull("name"),
+                counterpartyAccount = partyAccount.textOrNull("iban") ?: partyAccount.path("other").textOrNull("identification"),
                 description = (0 until remittance.size()).joinToString(" ") { remittance.get(it).asString() }.trim(),
                 bookingDate = node.textOrNull("booking_date")?.let(LocalDate::parse),
                 valueDate = node.textOrNull("value_date")?.let(LocalDate::parse),

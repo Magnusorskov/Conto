@@ -4,6 +4,7 @@ import conto.backend.bankdata.Account
 import conto.backend.bankdata.AccountRepository
 import conto.backend.bankdata.AccountTransactionRepository
 import conto.backend.bankdata.BankDataStore
+import conto.backend.transfers.TransferDetector
 import conto.bank.BankDataProvider
 import conto.bank.FetchedTransaction
 import conto.bank.TransactionStatus
@@ -26,6 +27,7 @@ class BankSyncService(
     private val accounts: AccountRepository,
     private val transactions: AccountTransactionRepository,
     private val store: BankDataStore,
+    private val transfers: TransferDetector,
     private val clock: Clock,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -41,7 +43,7 @@ class BankSyncService(
             log.info("No bank data provider configured; skipping sync")
             return emptyList()
         }
-        return linked.map { account ->
+        val results = linked.map { account ->
             // One failing account (bank down, consent revoked) must not stop the others.
             runCatching { syncAccount(provider, account) }
                 .getOrElse { e ->
@@ -49,6 +51,12 @@ class BankSyncService(
                     AccountSyncResult.Failed(account.id!!, e.message ?: e.javaClass.simpleName)
                 }
         }.onEach { log.info("Sync result: {}", it) }
+
+        // Transfers need both halves, so detection runs once after all accounts are synced.
+        results.filterIsInstance<AccountSyncResult.Synced>().minOfOrNull { it.since }?.let { since ->
+            runCatching { transfers.detect(since) }.onFailure { log.warn("Transfer detection failed", it) }
+        }
+        return results
     }
 
     private fun syncAccount(provider: BankDataProvider, account: Account): AccountSyncResult {

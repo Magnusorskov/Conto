@@ -143,6 +143,18 @@ class BankSyncServiceTest {
         assertEquals(1, results.count { it is AccountSyncResult.Synced })
     }
 
+    @Test
+    fun `transfers between linked accounts are detected after syncing`() {
+        val savings = linkAccount("DK50 2000 0444555666", "uid-savings", validUntil = "2027-06-01T00:00:00Z")
+        bank.transactionsByAccount["uid-everyday"] = listOf(tx("e1", "2026-12-01", "-500.00").copy(description = "Til Opsparing"))
+        bank.transactionsByAccount["uid-savings"] = listOf(tx("s1", "2026-12-02", "500.00").copy(description = "Fra Konto"))
+
+        sync.syncAll()
+
+        assertTrue(stored().single().internalTransfer)
+        assertTrue(transactions.findByAccountIdOrderByBookingDateDescIdDesc(savings.id!!).single().internalTransfer)
+    }
+
     private fun linkAccount(iban: String, providerId: String, validUntil: String): Account {
         val connection = connections.save(BankConnection("fake", "session-$providerId", Instant.parse(validUntil)))
         return store.upsertBankAccount(iban, iban, AccountKind.CHECKING, Ownership.JOINT, "DKK", connection, providerId)
