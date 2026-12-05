@@ -22,6 +22,19 @@ curl localhost:8080/actuator/health
 ./gradlew build                   # compile + tests, same as CI
 ```
 
+## Enable Banking access
+
+Create `backend/application-local.yml` (git-ignored):
+
+```yaml
+conto:
+  enable-banking:
+    application-id: <application id from the Enable Banking Control Panel>
+    private-key-path: /absolute/path/to/<application-id>.pem
+```
+
+and run `./gradlew :backend:bootRun --args='--spring.profiles.active=local'`.
+
 ## Secrets and bank data
 
 Never commit the Enable Banking private key (`*.pem`) or fetched bank data (`.data/`).
