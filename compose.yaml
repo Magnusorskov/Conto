@@ -1,0 +1,16 @@
+# Local PostgreSQL for development: `docker compose up -d`
+# Data lives in a named volume, so it survives restarts. Never use these credentials outside your machine.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: conto
+      POSTGRES_USER: conto
+      POSTGRES_PASSWORD: conto
+    ports:
+      - "5432:5432"
+    volumes:
+      - conto-db:/var/lib/postgresql/data
+
+volumes:
+  conto-db:
