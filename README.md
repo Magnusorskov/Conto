@@ -1,0 +1,28 @@
+# Conto
+
+Personal finance app for our household: bank transactions from Nordea (via Enable Banking),
+semi-automatic categorisation, and virtual accounts on top of the joint everyday account.
+
+## Structure
+
+| Folder | What |
+| --- | --- |
+| `backend/` | Spring Boot (Kotlin) server. Holds the Enable Banking key, syncs transactions, serves the app |
+| `docs/` | ERD, sprint journal and retros |
+
+The Android app will be added as its own module.
+
+## Run the backend
+
+Needs Java 21.
+
+```sh
+./gradlew :backend:bootRun        # starts on http://localhost:8080
+curl localhost:8080/actuator/health
+./gradlew build                   # compile + tests, same as CI
+```
+
+## Secrets and bank data
+
+Never commit the Enable Banking private key (`*.pem`) or fetched bank data (`.data/`).
+Both are in `.gitignore`.

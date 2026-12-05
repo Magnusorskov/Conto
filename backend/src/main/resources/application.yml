@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: conto-backend
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
