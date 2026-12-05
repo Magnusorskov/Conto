@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToOne
 import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
@@ -114,6 +115,10 @@ class AccountTransaction(
     @Column(name = "counterparty_name")
     var counterpartyName: String?,
 
+    /** The other side's IBAN or account number, when the bank shares it. */
+    @Column(name = "counterparty_account")
+    var counterpartyAccount: String? = null,
+
     @Column(nullable = false)
     var description: String,
 
@@ -135,6 +140,18 @@ class AccountTransaction(
     /** The user's own note, set in the app. Never overwritten by sync. */
     var note: String? = null,
 ) {
+    /**
+     * Money moved between the household's own accounts: not spending or income, so budgets and
+     * insights leave it out. Set by [conto.backend.transfers.TransferDetector], never by sync.
+     */
+    @Column(name = "internal_transfer", nullable = false)
+    var internalTransfer: Boolean = false
+
+    /** The other half of an internal transfer, when both accounts are linked. Both rows point at each other. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transfer_counterpart_id")
+    var transferCounterpart: AccountTransaction? = null
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null

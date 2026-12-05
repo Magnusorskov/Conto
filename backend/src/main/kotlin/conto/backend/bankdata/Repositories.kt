@@ -41,4 +41,14 @@ interface AccountTransactionRepository : JpaRepository<AccountTransaction, Long>
         """
     )
     fun deleteUnreferencedBankRows(accountId: Long): Int
+
+    /** Booked rows not yet paired as a transfer, with their account, for transfer detection. */
+    @Query(
+        """
+        select t from AccountTransaction t join fetch t.account
+        where t.status = conto.bank.TransactionStatus.BOOKED and t.transferCounterpart is null
+          and t.bookingDate >= :since
+        """
+    )
+    fun findUnpairedBooked(since: LocalDate): List<AccountTransaction>
 }

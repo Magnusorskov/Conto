@@ -15,6 +15,7 @@ plus `transaction_split` (where it went in the budget).
 erDiagram
     bank_connection ||--o{ account : "currently linked through"
     account ||--o{ account_transaction : has
+    account_transaction |o--o| account_transaction : "transfer counterpart"
     account_transaction ||--o{ transaction_split : "split into (planned)"
     virtual_account ||--o{ transaction_split : "planned"
     category ||--o{ transaction_split : "planned"
@@ -59,12 +60,15 @@ erDiagram
         numeric amount "negative = money out"
         char currency
         text counterparty_name
+        text counterparty_account "IBAN or account number, if shared"
         text description
         date booking_date
         date value_date
         text status "BOOKED, PENDING"
         text note
         jsonb raw "provider JSON, unchanged"
+        boolean internal_transfer "between own accounts"
+        bigint transfer_counterpart_id FK "the other half"
     }
 
     transaction_split {

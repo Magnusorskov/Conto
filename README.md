@@ -47,6 +47,15 @@ curl -X POST localhost:8080/api/bank/consents   # returns {"url": ...}: open it 
 The bank sends the browser back to `/bank/callback`, which stores the accounts and syncs them right away.
 There is no authentication yet, so only run the backend locally.
 
+After each sync, transfers between your own accounts are marked so they don't count as spending.
+Household accounts you don't link (e.g. a spouse's personal account) can be listed so transfers to them count too:
+
+```yaml
+conto:
+  transfers:
+    other-own-accounts: ["DK50 2000 0123456789"]
+```
+
 ## Secrets and bank data
 
 Never commit the Enable Banking private key (`*.pem`) or fetched bank data (`.data/`).
