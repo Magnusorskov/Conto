@@ -4,6 +4,7 @@ import conto.bank.BankDataProvider
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.context.annotation.Import
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.nio.file.Files
@@ -16,6 +17,7 @@ import kotlin.test.assertEquals
  * Enable Banking adapter, which is runtime-only, still gets injected when configured.
  */
 @SpringBootTest
+@Import(TestcontainersConfiguration::class)
 class BankDataProviderWiringTest {
 
     @Autowired

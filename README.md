@@ -16,12 +16,13 @@ The Android app will be added as its own module.
 
 ## Run the backend
 
-Needs Java 21.
+Needs Java 21 and Docker.
 
 ```sh
+docker compose up -d              # local PostgreSQL (see compose.yaml)
 ./gradlew :backend:bootRun        # starts on http://localhost:8080
 curl localhost:8080/actuator/health
-./gradlew build                   # compile + tests, same as CI
+./gradlew build                   # compile + tests (tests start their own PostgreSQL in Docker)
 ```
 
 ## Enable Banking access

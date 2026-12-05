@@ -1,6 +1,11 @@
 spring:
   application:
     name: conto-backend
+  # Matches compose.yaml. Override with SPRING_DATASOURCE_* outside local development.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/conto
+    username: conto
+    password: conto
 
 management:
   endpoints:
