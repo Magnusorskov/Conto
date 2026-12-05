@@ -1,4 +1,4 @@
-package conto.backend.bank
+package conto.bank
 
 import java.math.BigDecimal
 import java.time.Instant
@@ -8,7 +8,7 @@ import java.time.LocalDate
  * Where bank data comes from, in Conto's own terms.
  *
  * The rest of the backend depends only on this interface. Enable Banking is one implementation
- * (see `conto.backend.enablebanking`); another aggregator, a CSV import or a fake for tests
+ * (see `conto.bank.enablebanking`); another aggregator, a CSV import or a fake for tests
  * can be swapped in without touching the sync code.
  */
 interface BankDataProvider {

@@ -1,8 +1,8 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    id("org.springframework.boot") version "4.2.0"
-    id("io.spring.dependency-management") version "1.1.7"
+    kotlin("jvm")
+    kotlin("plugin.spring")
+    id("org.springframework.boot")
+    id("io.spring.dependency-management")
 }
 
 group = "conto"
@@ -20,11 +20,14 @@ repositories {
 }
 
 dependencies {
+    // Backend code sees only the BankDataProvider interface. The Enable Banking adapter is
+    // runtime-only: it registers itself through Spring Boot auto-configuration.
+    implementation(project(":bank"))
+    runtimeOnly(project(":bank-enablebanking"))
+
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("tools.jackson.module:jackson-module-kotlin")
-    implementation("com.auth0:java-jwt:4.6.2")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")

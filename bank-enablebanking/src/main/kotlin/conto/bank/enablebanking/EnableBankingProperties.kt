@@ -1,4 +1,4 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.nio.file.Path

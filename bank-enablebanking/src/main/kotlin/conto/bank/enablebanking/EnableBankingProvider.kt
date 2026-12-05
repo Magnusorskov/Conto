@@ -1,11 +1,11 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
-import conto.backend.bank.BankConnection
-import conto.backend.bank.BankDataProvider
-import conto.backend.bank.ConsentRequest
-import conto.backend.bank.ConsentStart
-import conto.backend.bank.FetchedTransaction
-import conto.backend.bank.TransactionStatus
+import conto.bank.BankConnection
+import conto.bank.BankDataProvider
+import conto.bank.ConsentRequest
+import conto.bank.ConsentStart
+import conto.bank.FetchedTransaction
+import conto.bank.TransactionStatus
 import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.Clock

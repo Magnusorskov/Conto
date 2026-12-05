@@ -1,4 +1,4 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -15,8 +15,9 @@ import kotlin.test.assertTrue
 class EnableBankingConfigurationTest {
 
     private val runner = ApplicationContextRunner()
-        .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration::class.java))
-        .withUserConfiguration(EnableBankingConfiguration::class.java)
+        .withConfiguration(
+            AutoConfigurations.of(RestClientAutoConfiguration::class.java, EnableBankingConfiguration::class.java)
+        )
 
     @Test
     fun `no client without an application id`() {

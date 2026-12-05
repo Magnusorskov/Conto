@@ -7,7 +7,9 @@ semi-automatic categorisation, and virtual accounts on top of the joint everyday
 
 | Folder | What |
 | --- | --- |
-| `backend/` | Spring Boot (Kotlin) server. Holds the Enable Banking key, syncs transactions, serves the app |
+| `backend/` | Spring Boot (Kotlin) server: sync, database, REST API. Compiles only against `bank` |
+| `bank/` | `BankDataProvider` interface and Conto's bank types. Plain Kotlin, no frameworks |
+| `bank-enablebanking/` | Enable Banking adapter implementing `BankDataProvider`. Runtime-only for the backend, wired in by Spring Boot auto-configuration |
 | `docs/` | ERD, sprint journal and retros |
 
 The Android app will be added as its own module.

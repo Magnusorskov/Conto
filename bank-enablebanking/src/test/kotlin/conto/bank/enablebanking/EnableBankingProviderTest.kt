@@ -1,8 +1,8 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
-import conto.backend.bank.BankConnection
-import conto.backend.bank.ConsentRequest
-import conto.backend.bank.TransactionStatus
+import conto.bank.BankConnection
+import conto.bank.ConsentRequest
+import conto.bank.TransactionStatus
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.MediaType

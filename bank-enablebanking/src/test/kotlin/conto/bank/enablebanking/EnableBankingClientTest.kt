@@ -1,4 +1,4 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

@@ -1,4 +1,4 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
 import org.springframework.http.MediaType
 import org.springframework.web.client.RestClient
@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 /**
  * HTTP client for the parts of the Enable Banking API that Conto uses.
- * Only [EnableBankingProvider] uses it; everything else goes through [conto.backend.bank.BankDataProvider].
+ * Only [EnableBankingProvider] uses it; everything else goes through [conto.bank.BankDataProvider].
  * Every call gets a fresh JWT from [jwt]. Non-2xx responses throw [EnableBankingException].
  */
 internal class EnableBankingClient(

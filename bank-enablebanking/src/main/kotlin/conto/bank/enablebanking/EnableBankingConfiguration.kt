@@ -1,18 +1,19 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
-import conto.backend.bank.BankDataProvider
+import conto.bank.BankDataProvider
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
+import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.web.client.RestClient
 
 /**
- * Wires Enable Banking in as the app's [BankDataProvider]. Only the interface is a bean, so
- * nothing outside this package can depend on Enable Banking types.
+ * Spring Boot auto-configuration that wires Enable Banking in as the app's [BankDataProvider].
+ * It is listed in META-INF/spring/...AutoConfiguration.imports, so it activates just by being on the
+ * classpath. Only the interface is a bean, so nothing outside this module sees Enable Banking types.
  * Skipped when no application id is configured, so the app still starts without bank access.
  */
-@Configuration
+@AutoConfiguration
 @EnableConfigurationProperties(EnableBankingProperties::class)
 class EnableBankingConfiguration {
 

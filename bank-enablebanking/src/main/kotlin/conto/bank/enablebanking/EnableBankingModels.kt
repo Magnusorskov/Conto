@@ -1,10 +1,10 @@
-package conto.backend.enablebanking
+package conto.bank.enablebanking
 
 import tools.jackson.databind.JsonNode
 import java.time.OffsetDateTime
 
 // Request and response shapes of the Enable Banking API. These stay inside this package:
-// the rest of the backend only sees the types in conto.backend.bank.
+// the rest of the backend only sees the types in conto.bank.
 // JSON is snake_case on the wire; the client's ObjectMapper maps it to camelCase here.
 
 internal data class AspspList(val aspsps: List<Aspsp> = emptyList())
