@@ -7,3 +7,12 @@ management:
     web:
       exposure:
         include: health
+
+# Enable Banking access. Leave application-id empty to run without bank access.
+# Set real values in an untracked application-local.yml (run with --spring.profiles.active=local)
+# or as environment variables CONTO_ENABLEBANKING_APPLICATIONID / CONTO_ENABLEBANKING_PRIVATEKEYPATH.
+#
+# conto:
+#   enable-banking:
+#     application-id: <application id>
+#     private-key-path: /absolute/path/to/<application-id>.pem
