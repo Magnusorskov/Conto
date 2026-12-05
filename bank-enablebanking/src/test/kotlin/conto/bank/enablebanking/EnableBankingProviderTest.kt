@@ -2,6 +2,7 @@ package conto.bank.enablebanking
 
 import conto.bank.BankConnection
 import conto.bank.ConsentRequest
+import conto.bank.LinkedAccount
 import conto.bank.TransactionStatus
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -68,11 +69,30 @@ class EnableBankingProviderTest {
     }
 
     @Test
-    fun `completing consent returns the shared accounts`() {
+    fun `completing consent returns the shared accounts with IBAN and name`() {
         server.expect(requestTo("$base/sessions"))
-            .andRespond(json("""{"session_id":"s1","accounts":[{"uid":"acc-1"},{"uid":"acc-2"}]}"""))
+            .andRespond(
+                json(
+                    """{"session_id":"s1","accounts":[
+                    {"uid":"acc-1","account_id":{"iban":"DK5020000000000678"},"name":"KATJA T;MAGNUS D","currency":"DKK"},
+                    {"uid":"acc-2"}]}"""
+                )
+            )
+        // acc-2 came without an IBAN, so the provider asks for its details.
+        server.expect(requestTo("$base/accounts/acc-2/details"))
+            .andRespond(json("""{"account_id":{"iban":"DK5020000000008946"},"name":"MAGNUS D","currency":"DKK"}"""))
 
-        assertEquals(BankConnection("s1", listOf("acc-1", "acc-2")), provider.completeConsent("code-1"))
+        assertEquals(
+            BankConnection(
+                "s1",
+                listOf(
+                    LinkedAccount("acc-1", "DK5020000000000678", "KATJA T;MAGNUS D", "DKK"),
+                    LinkedAccount("acc-2", "DK5020000000008946", "MAGNUS D", "DKK"),
+                ),
+            ),
+            provider.completeConsent("code-1"),
+        )
+        server.verify()
     }
 
     @Test

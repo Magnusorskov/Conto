@@ -25,6 +25,14 @@ erDiagram
     categorisation_rule }o--o| virtual_account : "suggests (planned)"
     account_transaction ||--o{ categorisation_feedback : "corrections (planned)"
 
+    consent_request {
+        bigint id PK
+        text state UK "random, sent to the bank and back"
+        timestamptz valid_until
+        timestamptz created_at
+        timestamptz completed_at "null until the callback"
+    }
+
     bank_connection {
         bigint id PK
         text provider "enablebanking"

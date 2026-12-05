@@ -38,6 +38,15 @@ conto:
 
 and run `./gradlew :backend:bootRun --args='--spring.profiles.active=local'`.
 
+In the Control Panel, add `http://localhost:8080/bank/callback` as a redirect URL. Then link (or renew) accounts:
+
+```sh
+curl -X POST localhost:8080/api/bank/consents   # returns {"url": ...}: open it and approve with MitID
+```
+
+The bank sends the browser back to `/bank/callback`, which stores the accounts and syncs them right away.
+There is no authentication yet, so only run the backend locally.
+
 ## Secrets and bank data
 
 Never commit the Enable Banking private key (`*.pem`) or fetched bank data (`.data/`).

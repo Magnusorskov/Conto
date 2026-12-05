@@ -34,10 +34,18 @@ internal data class CreateSessionRequest(val code: String)
 
 internal data class Session(
     val sessionId: String,
-    val accounts: List<SessionAccount> = emptyList(),
+    val accounts: List<AccountResource> = emptyList(),
 )
 
-internal data class SessionAccount(val uid: String)
+/** An account as Enable Banking describes it (in a session, and from GET /accounts/{uid}/details). */
+internal data class AccountResource(
+    val uid: String? = null,
+    val accountId: AccountIdentification? = null,
+    val name: String? = null,
+    val currency: String? = null,
+)
+
+internal data class AccountIdentification(val iban: String? = null)
 
 /** One page from GET /accounts/{uid}/transactions. Transactions stay raw so we can store them unchanged. */
 internal data class TransactionsPage(

@@ -30,12 +30,18 @@ class BankSyncService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    fun syncAll(): List<AccountSyncResult> {
+    fun syncAll(): List<AccountSyncResult> = sync(accounts.findLinkedWithConnection())
+
+    /** Syncs only these accounts, e.g. right after they were linked. */
+    fun syncAccounts(accountIds: Collection<Long>): List<AccountSyncResult> =
+        sync(accounts.findLinkedWithConnection().filter { it.id in accountIds })
+
+    private fun sync(linked: List<Account>): List<AccountSyncResult> {
         val provider = providers.ifAvailable ?: run {
             log.info("No bank data provider configured; skipping sync")
             return emptyList()
         }
-        return accounts.findLinkedWithConnection().map { account ->
+        return linked.map { account ->
             // One failing account (bank down, consent revoked) must not stop the others.
             runCatching { syncAccount(provider, account) }
                 .getOrElse { e ->

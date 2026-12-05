@@ -71,7 +71,7 @@ class EnableBankingClientTest {
             .andExpect(jsonPath("$.code").value("code-1"))
             .andRespond(json("""{"session_id":"s1","accounts":[{"uid":"acc-1"},{"uid":"acc-2"}],"aspsp":{"name":"Nordea"}}"""))
 
-        assertEquals(Session("s1", listOf(SessionAccount("acc-1"), SessionAccount("acc-2"))), client.createSession("code-1"))
+        assertEquals(listOf("acc-1", "acc-2"), client.createSession("code-1").accounts.map { it.uid })
     }
 
     @Test

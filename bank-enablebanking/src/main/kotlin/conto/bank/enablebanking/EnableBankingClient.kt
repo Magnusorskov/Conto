@@ -34,6 +34,8 @@ internal class EnableBankingClient(
 
     fun createSession(code: String): Session = post("/sessions", CreateSessionRequest(code))
 
+    fun accountDetails(accountUid: String): AccountResource = get("/accounts/{uid}/details", accountUid)
+
     fun transactionsPage(accountUid: String, dateFrom: LocalDate?, continuationKey: String?): TransactionsPage {
         val query = buildList {
             dateFrom?.let { add("date_from=$it") }
