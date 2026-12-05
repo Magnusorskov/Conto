@@ -14,13 +14,11 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.request
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
-import java.math.BigDecimal
 import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPrivateKey
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class EnableBankingClientTest {
 
@@ -77,23 +75,15 @@ class EnableBankingClientTest {
     }
 
     @Test
-    fun `follows continuation keys and maps transactions`() {
+    fun `follows continuation keys`() {
         server.expect(requestTo("$base/accounts/acc-1/transactions?date_from=2025-07-01"))
-            .andRespond(json("""{"transactions":[${tx("r1", "DBIT", "105.20")}],"continuation_key":"page 2"}"""))
+            .andRespond(json("""{"transactions":[${tx("r1")}],"continuation_key":"page 2"}"""))
         server.expect(requestTo("$base/accounts/acc-1/transactions?date_from=2025-07-01&continuation_key=page%202"))
-            .andRespond(json("""{"transactions":[${tx("r2", "CRDT", "1000.00")}],"continuation_key":null}"""))
+            .andRespond(json("""{"transactions":[${tx("r2")}],"continuation_key":null}"""))
 
         val transactions = client.allTransactions("acc-1", LocalDate.parse("2025-07-01"))
 
-        assertEquals(listOf("r1", "r2"), transactions.map { it.entryReference })
-        val first = transactions.first()
-        assertEquals(BigDecimal("-105.20"), first.signedAmount)
-        assertEquals("FOETEX FOOD", first.counterpartyName)
-        assertEquals(listOf("FOETEX FOOD 74383766336800101222269"), first.remittanceInformation)
-        assertEquals(LocalDate.parse("2026-12-03"), first.bookingDate)
-        assertEquals("BOOK", first.status)
-        assertEquals("r1", first.raw.get("entry_reference").asString())
-        assertEquals(BigDecimal("1000.00"), transactions[1].signedAmount)
+        assertEquals(listOf("r1", "r2"), transactions.map { it.get("entry_reference").asString() })
         server.verify()
     }
 
@@ -106,7 +96,7 @@ class EnableBankingClientTest {
                 )
             )
         server.expect(requestTo("$base/accounts/acc-1/transactions?date_from=2025-06-14"))
-            .andRespond(json("""{"transactions":[${tx("r1", "DBIT", "1.00")}]}"""))
+            .andRespond(json("""{"transactions":[${tx("r1")}]}"""))
 
         val transactions = client.allTransactions("acc-1", LocalDate.parse("2024-12-05"))
 
@@ -125,30 +115,8 @@ class EnableBankingClientTest {
         assertEquals("""{"error":"UNAUTHORIZED"}""", error.body)
     }
 
-    @Test
-    fun `a transaction without reference or counterparty still maps`() {
-        server.expect(requestTo("$base/accounts/acc-1/transactions"))
-            .andRespond(
-                json(
-                    """{"transactions":[{"transaction_amount":{"amount":"300.0","currency":"DKK"},
-                    "credit_debit_indicator":"DBIT","remittance_information":["opsparing"],"status":"PDNG"}]}"""
-                )
-            )
-
-        val tx = client.allTransactions("acc-1", null).single()
-
-        assertNull(tx.entryReference)
-        assertNull(tx.counterpartyName)
-        assertNull(tx.bookingDate)
-        assertEquals(listOf("opsparing"), tx.remittanceInformation)
-    }
-
     private fun json(body: String) = withSuccess(body, MediaType.APPLICATION_JSON)
 
-    private fun tx(ref: String, indicator: String, amount: String) = """
-        {"entry_reference":"$ref","transaction_amount":{"amount":"$amount","currency":"DKK"},
-         "credit_debit_indicator":"$indicator","creditor":{"name":"FOETEX FOOD"},"debtor":null,
-         "remittance_information":["FOETEX FOOD 74383766336800101222269"],
-         "booking_date":"2026-12-03","value_date":"2026-12-03","status":"BOOK"}
-    """.trimIndent()
+    private fun tx(ref: String) =
+        """{"entry_reference":"$ref","transaction_amount":{"amount":"1.00","currency":"DKK"},"credit_debit_indicator":"DBIT"}"""
 }

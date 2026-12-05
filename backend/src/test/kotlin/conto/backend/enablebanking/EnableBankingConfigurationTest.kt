@@ -20,7 +20,7 @@ class EnableBankingConfigurationTest {
 
     @Test
     fun `no client without an application id`() {
-        runner.run { context -> assertFalse(context.containsBean("enableBankingClient")) }
+        runner.run { context -> assertFalse(context.containsBean("bankDataProvider")) }
     }
 
     @Test
@@ -37,6 +37,6 @@ class EnableBankingConfigurationTest {
                 "conto.enable-banking.application-id=app-123",
                 "conto.enable-banking.private-key-path=$pem",
             )
-            .run { context -> assertTrue(context.containsBean("enableBankingClient")) }
+            .run { context -> assertTrue(context.containsBean("bankDataProvider")) }
     }
 }

@@ -2,6 +2,7 @@ package conto.backend.enablebanking
 
 import org.springframework.http.MediaType
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.JsonNode
 import tools.jackson.databind.PropertyNamingStrategies
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule
@@ -9,10 +10,11 @@ import tools.jackson.module.kotlin.readValue
 import java.time.LocalDate
 
 /**
- * Typed client for the parts of the Enable Banking API that Conto uses.
+ * HTTP client for the parts of the Enable Banking API that Conto uses.
+ * Only [EnableBankingProvider] uses it; everything else goes through [conto.backend.bank.BankDataProvider].
  * Every call gets a fresh JWT from [jwt]. Non-2xx responses throw [EnableBankingException].
  */
-class EnableBankingClient(
+internal class EnableBankingClient(
     restClientBuilder: RestClient.Builder,
     baseUrl: String,
     private val jwt: EnableBankingJwt,
@@ -45,9 +47,9 @@ class EnableBankingClient(
      * All transactions from [dateFrom], following continuation keys.
      * If the bank refuses the period (Nordea DK allows 540 days), retries once from the earliest date it accepts.
      */
-    fun allTransactions(accountUid: String, dateFrom: LocalDate?): List<BankTransaction> {
+    fun allTransactions(accountUid: String, dateFrom: LocalDate?): List<JsonNode> {
         var from = dateFrom
-        val result = mutableListOf<BankTransaction>()
+        val result = mutableListOf<JsonNode>()
         var continuationKey: String? = null
         var retried = false
         var pages = 0
@@ -61,7 +63,7 @@ class EnableBankingClient(
                 from = earliest
                 transactionsPage(accountUid, from, null)
             }
-            page.transactions.mapTo(result, BankTransaction::from)
+            result += page.transactions
             continuationKey = page.continuationKey?.takeIf { it.isNotBlank() }
             pages++
         } while (continuationKey != null && pages < MAX_PAGES)
